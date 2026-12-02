@@ -1851,15 +1851,21 @@ if(INSTALL_OPENSSL_SHIM)
       # are assigned to the Development component.
       set(SHIM_LINK_COMPONENT COMPONENT Development)
     endif()
-    install(CODE "
-      execute_process(COMMAND \${CMAKE_COMMAND} -E create_symlink
-        lib${CRYPTO_LIB_NAME}.${SHIM_LIB_EXT} \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}/libcrypto.${SHIM_LIB_EXT}\")
-    " ${SHIM_LINK_COMPONENT})
+
+    execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink
+      "lib${CRYPTO_LIB_NAME}.${SHIM_LIB_EXT}"
+      "${CMAKE_CURRENT_BINARY_DIR}/libcrypto.${SHIM_LIB_EXT}")
+    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libcrypto.${SHIM_LIB_EXT}"
+      DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+      ${SHIM_LINK_COMPONENT})
+  
     if(BUILD_LIBSSL)
-      install(CODE "
-        execute_process(COMMAND \${CMAKE_COMMAND} -E create_symlink
-          lib${SSL_LIB_NAME}.${SHIM_LIB_EXT} \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_LIBDIR}/libssl.${SHIM_LIB_EXT}\")
-      " ${SHIM_LINK_COMPONENT})
+      execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink
+        "lib${SSL_LIB_NAME}.${SHIM_LIB_EXT}"
+        "${CMAKE_CURRENT_BINARY_DIR}/libssl.${SHIM_LIB_EXT}")
+      install(FILES "${CMAKE_CURRENT_BINARY_DIR}/libssl.${SHIM_LIB_EXT}"
+        DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+        ${SHIM_LINK_COMPONENT})
     endif()
   endif()
 
